@@ -1,15 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
-
-import '../config/in_app_location_strings.dart';
-import '../config/in_app_location_theme.dart';
-import '../models/location_fix_result.dart';
-import '../models/location_flow_result.dart';
-import '../service/in_app_location_kit.dart';
-import '../service/location_kit_base.dart';
-import 'maps_availability.dart';
-import 'maps_unavailable_placeholder.dart';
+import 'package:in_app_location_kit/in_app_location_kit.dart';
+import 'package:in_app_location_kit/maps.dart';
 
 /// Map pin picker (Khaugalli SetLocationScreen-style).
 ///

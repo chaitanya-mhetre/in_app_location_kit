@@ -1,0 +1,23 @@
+name: in_app_location_kit_maps
+description: >-
+  Optional Google Maps picker and reverse-geocoding companion package for
+  in_app_location_kit.
+version: 0.2.0
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+  flutter: '>=3.24.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  geocoding: ^3.0.0
+  google_maps_flutter: ^2.10.0
+  in_app_location_kit:
+    path: ../..
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0

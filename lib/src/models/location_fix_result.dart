@@ -1,5 +1,3 @@
-import 'package:geocoding/geocoding.dart';
-
 /// Successful location resolution: coordinates plus optional address fields.
 class LocationFixResult {
   const LocationFixResult({
@@ -21,7 +19,7 @@ class LocationFixResult {
   final String? stateName;
   final String? postalCode;
   final String? country;
-  final Placemark? placemark;
+  final Object? placemark;
   final DateTime? detectedAt;
 
   LocationFixResult copyWith({
@@ -32,7 +30,7 @@ class LocationFixResult {
     String? stateName,
     String? postalCode,
     String? country,
-    Placemark? placemark,
+    Object? placemark,
     DateTime? detectedAt,
   }) {
     return LocationFixResult(

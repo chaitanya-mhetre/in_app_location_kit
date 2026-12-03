@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 
 import '../config/in_app_location_config.dart';
@@ -52,7 +51,20 @@ class InAppLocationKit implements LocationKitBase {
   }) async {
     _emit(LocationFlowStep.checking);
 
-    if (!await _gps.isEnabled()) {
+    bool gpsOn;
+    try {
+      gpsOn = await _gps.isEnabled();
+    } catch (e) {
+      final failure = LocationFlowFailure(
+        type: LocationFlowFailureType.gpsDisabled,
+        message: 'Location services are disabled. Please enable GPS.',
+        cause: e,
+      );
+      _fail(failure);
+      return LocationFlowError(failure);
+    }
+
+    if (!gpsOn) {
       if (!requestGpsIfDisabled) {
         final failure = LocationFlowFailure(
           type: LocationFlowFailureType.gpsDisabled,
@@ -62,19 +74,32 @@ class InAppLocationKit implements LocationKitBase {
         return LocationFlowError(failure);
       }
       _emit(LocationFlowStep.requestingGps);
-      final enabled = await _gps.requestEnable();
-      if (!enabled && config.requestPermissionOnGpsEnable) {
-        await Geolocator.requestPermission();
-        if (await _gps.isEnabled()) {
+      bool enabled = false;
+      Object? enableError;
+      try {
+        enabled = await _gps.requestEnable();
+      } catch (e) {
+        enableError = e;
+      }
+      try {
+        if (!enabled && enableError == null && config.requestPermissionOnGpsEnable) {
+          await Geolocator.requestPermission();
+          if (await _gps.isEnabled()) {
+            await Future<void>.delayed(config.gpsStabilizeDelay);
+          }
+        } else if (enabled) {
           await Future<void>.delayed(config.gpsStabilizeDelay);
         }
-      } else if (enabled) {
-        await Future<void>.delayed(config.gpsStabilizeDelay);
+        gpsOn = enabled || await _gps.isEnabled();
+      } catch (e) {
+        enableError ??= e;
+        gpsOn = false;
       }
-      if (!await _gps.isEnabled()) {
+      if (!gpsOn) {
         final failure = LocationFlowFailure(
           type: LocationFlowFailureType.gpsDisabled,
           message: 'Location services are disabled. Please enable GPS.',
+          cause: enableError,
         );
         _fail(failure);
         return LocationFlowError(failure);
@@ -112,13 +137,21 @@ class InAppLocationKit implements LocationKitBase {
         detectedAt: DateTime.now(),
       );
 
-      if (config.reverseGeocode) {
+      if (config.reverseGeocode && config.reverseGeocoder != null) {
         _emit(LocationFlowStep.geocoding);
         try {
-          fix = await _reverseGeocode(fix);
+          fix = await config.reverseGeocoder!(fix);
         } on LocationFlowFailure catch (f) {
           _fail(f);
           return LocationFlowError(f);
+        } catch (e) {
+          final failure = LocationFlowFailure(
+            type: LocationFlowFailureType.geocodeFailed,
+            message: 'Could not determine address from location',
+            cause: e,
+          );
+          _fail(failure);
+          return LocationFlowError(failure);
         }
       }
 
@@ -141,47 +174,6 @@ class InAppLocationKit implements LocationKitBase {
       _fail(failure);
       return LocationFlowError(failure);
     }
-  }
-
-  Future<LocationFixResult> _reverseGeocode(LocationFixResult fix) async {
-    try {
-      final placemarks = await placemarkFromCoordinates(
-        fix.latitude,
-        fix.longitude,
-      );
-      if (placemarks.isEmpty) {
-        throw StateError('No placemarks');
-      }
-      final place = placemarks.first;
-      final formatted = config.addressFormatter?.call(place) ??
-          _defaultAddress(place);
-      return fix.copyWith(
-        formattedAddress: formatted,
-        city: place.locality ?? place.subAdministrativeArea,
-        stateName: place.administrativeArea,
-        postalCode: place.postalCode,
-        country: place.country,
-        placemark: place,
-      );
-    } catch (e) {
-      throw LocationFlowFailure(
-        type: LocationFlowFailureType.geocodeFailed,
-        message: 'Could not determine address from location',
-        cause: e,
-      );
-    }
-  }
-
-  String _defaultAddress(Placemark place) {
-    final parts = <String>[
-      if (place.name != null && place.name!.isNotEmpty) place.name!,
-      if (place.subLocality != null && place.subLocality!.isNotEmpty)
-        place.subLocality!,
-      if (place.locality != null && place.locality!.isNotEmpty) place.locality!,
-      if (place.postalCode != null && place.postalCode!.isNotEmpty)
-        place.postalCode!,
-    ];
-    return parts.join(', ');
   }
 
   void _fail(LocationFlowFailure failure) {

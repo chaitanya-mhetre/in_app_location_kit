@@ -13,3 +13,6 @@ build/
 
 # Docs only for maintainers
 PUBLISHING.md
+
+# Companion packages (separate pub packages, not part of core tarball)
+packages/

@@ -3,16 +3,18 @@
 [![pub package](https://img.shields.io/pub/v/in_app_location_kit.svg)](https://pub.dev/packages/in_app_location_kit)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Turn on **device GPS inside the app**, request **runtime permission**, fetch coordinates, and optionally **reverse-geocode** — with fully customizable UI, storage, maps, and Riverpod helpers.
+Turn on **device GPS inside the app**, request **runtime permission**, and fetch coordinates — with customizable UI, storage, Riverpod helpers, and an optional Google Maps & geocoding companion package (`in_app_location_kit_maps`).
 
 ---
 
-## Important: Google Maps is optional (but required for the map screen)
+## Important: Google Maps & geocoding are optional (companion package)
 
-| Feature | Location permission | Google Maps API key |
-|--------|---------------------|---------------------|
-| `InAppLocationButton`, permission screen, GPS loading, bootstrap | Yes | **No** |
-| `InAppLocationMapScreen` (map pin picker) | Yes | **Yes** |
+The core `in_app_location_kit` package has **no dependency on `google_maps_flutter` or `geocoding`**, so apps that only need in-app GPS enable (`GpsService`) and runtime permission do not pull the Google Maps SDK into their APK or require a Maps API key.
+
+| Feature | Package | Location permission | Google Maps API key |
+|---|---|---|---|
+| `GpsService`, `InAppLocationKit`, `InAppLocationButton`, permission screen, loading, bootstrap | `in_app_location_kit` | Yes | **No** |
+| `InAppLocationMapScreen`, `geocodingReverseGeocoder` | `in_app_location_kit_maps` | Yes | **Yes** |
 
 If you open the **map picker** without a Maps API key, Android/iOS can crash with:
 
@@ -33,9 +35,9 @@ That is **not** a bug in this package — Google Maps must be configured in **yo
 - Widgets: button, permission screen, loading screen, guard, flow builder
 - `SharedPreferencesLocationStorage` (optional Khaugalli legacy keys)
 - `LocationBootstrap` for splash-style routing
-- `InAppLocationMapScreen` (Google Map pin) — **needs Maps API key**
+- `InAppLocationMapScreen` (Google Map pin) and `geocodingReverseGeocoder` in optional companion `packages/in_app_location_kit_maps` — **needs Maps API key**
 - `FakeInAppLocationKit` for tests
-- Riverpod providers (`package:in_app_location_kit/riverpod.dart`)
+- Riverpod providers (`package:in_app_location_kit/riverpod.dart`, compatible with `flutter_riverpod >=2.6.1 <4.0.0`)
 
 ---
 
@@ -43,8 +45,10 @@ That is **not** a bug in this package — Google Maps must be configured in **yo
 
 ```yaml
 dependencies:
-  in_app_location_kit: ^0.1.1
+  in_app_location_kit: ^0.2.0
 ```
+
+If you also want the Google Maps pin picker or `geocoding`-backed reverse geocoder, add the companion package `in_app_location_kit_maps` (from `packages/in_app_location_kit_maps`).
 
 ```bash
 flutter pub get
@@ -148,7 +152,7 @@ More detail: [example/README.md](example/README.md) and [doc/GOOGLE_MAPS_SETUP.m
 **Dart** — pass the key so the package shows a friendly screen instead of crashing:
 
 ```dart
-import 'package:in_app_location_kit/maps.dart';
+import 'package:in_app_location_kit_maps/in_app_location_kit_maps.dart';
 
 InAppLocationMapScreen(
   googleMapsApiKey: yourMapsKey, // empty → placeholder UI, no crash
@@ -188,7 +192,7 @@ final kit = InAppLocationKit(
   config: const InAppLocationConfig(
     gpsStabilizeDelay: Duration(seconds: 2),
     permissionBackend: PermissionBackend.auto,
-    reverseGeocode: true,
+    reverseGeocode: false,
   ),
 );
 

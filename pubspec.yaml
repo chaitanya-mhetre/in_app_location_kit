@@ -1,8 +1,8 @@
 name: in_app_location_kit
 description: >-
-  Turn on GPS in-app, request location permission, fetch coordinates and
-  address — customizable UI, storage, maps, and Riverpod helpers.
-version: 0.1.1
+  Turn on GPS in-app, request location permission, and fetch coordinates —
+  customizable UI and Riverpod helpers; optional Maps & geocoding companion.
+version: 0.2.0
 homepage: https://github.com/chaitanya-mhetre/in_app_location_kit
 repository: https://github.com/chaitanya-mhetre/in_app_location_kit
 issue_tracker: https://github.com/chaitanya-mhetre/in_app_location_kit/issues
@@ -22,13 +22,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  geolocator: ^13.0.2
+  geolocator: '>=13.0.2 <15.0.0'
   location: ^7.0.1
-  geocoding: ^3.0.0
   permission_handler: ^11.3.0
   shared_preferences: ^2.2.2
-  google_maps_flutter: ^2.10.0
-  flutter_riverpod: ^2.6.1
+  flutter_riverpod: '>=2.6.1 <4.0.0'
 
 dev_dependencies:
   flutter_test:

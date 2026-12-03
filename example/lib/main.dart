@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_location_kit/in_app_location_kit.dart';
-import 'package:in_app_location_kit/maps.dart';
+import 'package:in_app_location_kit_maps/in_app_location_kit_maps.dart';
 import 'package:in_app_location_kit/riverpod.dart';
 
 import 'maps_env.dart';

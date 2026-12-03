@@ -8,10 +8,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_riverpod: ^2.6.1
+  flutter_riverpod: '>=2.6.1 <4.0.0'
   in_app_location_kit:
     path: ../
-    # After publish: in_app_location_kit: ^0.1.0
+  in_app_location_kit_maps:
+    path: ../packages/in_app_location_kit_maps
 
 dev_dependencies:
   flutter_test:
