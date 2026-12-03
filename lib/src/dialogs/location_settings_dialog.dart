@@ -111,7 +111,12 @@ Future<bool?> showDefaultLocationSettingsDialog(
                         ? null
                         : () async {
                             setState(() => busy = true);
-                            final enabled = await onTurnOnInApp!();
+                            var enabled = false;
+                            try {
+                              enabled = await onTurnOnInApp!();
+                            } catch (_) {
+                              enabled = false;
+                            }
                             if (!ctx.mounted) return;
                             if (enabled) {
                               Navigator.pop(ctx, true);

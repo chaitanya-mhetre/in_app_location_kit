@@ -185,4 +185,37 @@ void main() {
     await tester.pumpAndSettle();
     expect(settingsOpened, isTrue);
   });
+
+  testWidgets(
+      'showDefaultLocationSettingsDialog recovers if onTurnOnInApp throws',
+      (tester) async {
+    var settingsOpened = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (ctx) => ElevatedButton(
+            onPressed: () {
+              showDefaultLocationSettingsDialog(
+                ctx,
+                LocationSettingsDialogType.gpsOff,
+                const InAppLocationStrings(openSettings: 'Open settings'),
+                canEnableInApp: true,
+                onTurnOnInApp: () async => throw StateError('boom'),
+                onOpenSettings: () => settingsOpened = true,
+              );
+            },
+            child: const Text('Open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Turn on location'));
+    await tester.pumpAndSettle();
+    expect(find.text('Open settings'), findsOneWidget);
+    await tester.tap(find.text('Open settings'));
+    await tester.pumpAndSettle();
+    expect(settingsOpened, isTrue);
+  });
 }
