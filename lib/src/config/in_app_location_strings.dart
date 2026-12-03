@@ -6,7 +6,10 @@ class InAppLocationStrings {
         'We use your location to show nearby options and accurate delivery. '
         'Your location is only used to improve your experience.',
     this.allowLocationButton = 'Allow Location',
+    this.turnOnLocationButton = 'Turn on location',
     this.turningOnLocationButton = 'Turning on location...',
+    this.notNow = 'Not now',
+    this.continueButton = 'Continue',
     this.manualEntryButton = 'Enter location manually',
     this.useCurrentLocationButton = 'Use current location',
     this.checkingLocation = 'Checking location...',
@@ -37,7 +40,10 @@ class InAppLocationStrings {
   final String permissionTitle;
   final String permissionBody;
   final String allowLocationButton;
+  final String turnOnLocationButton;
   final String turningOnLocationButton;
+  final String notNow;
+  final String continueButton;
   final String manualEntryButton;
   final String useCurrentLocationButton;
   final String checkingLocation;

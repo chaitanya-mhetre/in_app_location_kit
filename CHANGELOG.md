@@ -4,6 +4,8 @@
 * Widen `flutter_riverpod` constraint to `>=2.6.1 <4.0.0` (compatible with Riverpod 3.x).
 * Move `google_maps_flutter` and `geocoding` out of core `dependencies` into the companion package `packages/in_app_location_kit_maps` (`InAppLocationMapScreen`, `geocodingReverseGeocoder`), so host apps that only need in-app GPS enable and permission do not pull the Maps SDK or require a Maps API key.
 * Add `InAppLocationConfig.reverseGeocoder` (`ReverseGeocoder` callback) and widen `LocationFixResult.placemark` to `Object?` for backward compatibility without a `geocoding` core dependency.
+* Add `InAppLocationTheme` tokens (`fontFamily`, `dialogBorderRadius`, `dialogBackgroundColor`, `filledButtonStyle`) and `InAppLocationStrings` labels (`notNow`, `continueButton`, `turnOnLocationButton`).
+* Add `showDefaultLocationPermissionDialog` and enhance `showDefaultLocationSettingsDialog` / `dialogTypeForFailure` with theming, in-app GPS retry (`onTurnOnInApp` switching to `openSettings` after decline), and optional disabled confirm label.
 * Harden `InAppLocationKit.ensureReady()` to catch platform exceptions from `GpsService` and return `LocationFlowError(LocationFlowFailureType.gpsDisabled)`.
 
 ## 0.1.1

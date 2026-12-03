@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_location_kit/in_app_location_kit.dart';
@@ -113,5 +114,75 @@ void main() {
     expect(MapsAvailability.isConfigured(''), isFalse);
     expect(MapsAvailability.isConfigured('AIzaSyExampleKey123'), isTrue);
     expect(inAppLocationConfigProvider, isNotNull);
+  });
+
+  testWidgets('showDefaultLocationPermissionDialog uses strings and theme',
+      (tester) async {
+    bool? accepted;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (ctx) => ElevatedButton(
+            onPressed: () async {
+              accepted = await showDefaultLocationPermissionDialog(
+                ctx,
+                strings: const InAppLocationStrings(
+                  permissionTitle: 'Allow location?',
+                  permissionBody: 'Needed for check-in.',
+                  notNow: 'Not now',
+                  continueButton: 'Continue',
+                ),
+                theme: const InAppLocationTheme(
+                  primaryColor: Color(0xFF1976D2),
+                  dialogBorderRadius: 16,
+                ),
+              );
+            },
+            child: const Text('Go'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Go'));
+    await tester.pumpAndSettle();
+    expect(find.text('Allow location?'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(accepted, isTrue);
+  });
+
+  testWidgets(
+      'showDefaultLocationSettingsDialog switches Turn on location to Open Settings on decline',
+      (tester) async {
+    var settingsOpened = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (ctx) => ElevatedButton(
+            onPressed: () {
+              showDefaultLocationSettingsDialog(
+                ctx,
+                LocationSettingsDialogType.gpsOff,
+                const InAppLocationStrings(openSettings: 'Open settings'),
+                canEnableInApp: true,
+                onTurnOnInApp: () async => false,
+                onOpenSettings: () => settingsOpened = true,
+                disabledConfirmLabel: 'Check in',
+              );
+            },
+            child: const Text('Open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    expect(find.text('Turn on location'), findsOneWidget);
+    await tester.tap(find.text('Turn on location'));
+    await tester.pumpAndSettle();
+    expect(find.text('Open settings'), findsOneWidget);
+    await tester.tap(find.text('Open settings'));
+    await tester.pumpAndSettle();
+    expect(settingsOpened, isTrue);
   });
 }
